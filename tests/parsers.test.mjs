@@ -39,6 +39,13 @@ test('XML reports invalid documents and rejects DTDs', () => {
   for (const text of ['', ' ', '<a><b></a>', '<a>', '<a></a><b></b>', '<!DOCTYPE x><x/>']) assert.throws(() => parseXml(text), /Invalid XML/);
 });
 
+test('XML accepts a declaration with attributes and ignores formatting whitespace', () => {
+  const result = parseXml('<?xml version="1.0" encoding="utf-8"?>\n<!-- store -->\n<shop>\n  <item>Honey</item>\n  <item>Wax</item>\n</shop>');
+  assert.deepEqual(result.shop, { item: ['Honey', 'Wax'] });
+  assert.deepEqual(result['?xml'], { '@_version': '1.0', '@_encoding': 'utf-8' });
+  assert.throws(() => parseXml('<?xml version="1.0"?><shop/><other/>'), /Invalid XML/);
+});
+
 test('parsers read files and report file errors', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'parser-test-'));
   try {

@@ -10,9 +10,9 @@ export function parseXml(text: string): Record<string, unknown> {
   if (validation !== true) {
     throw new Error(`Invalid XML: ${validation.err.msg} (line ${validation.err.line}, column ${validation.err.col})`);
   }
-  const options = { ignoreAttributes: false, attributeNamePrefix: '@_', parseTagValue: false, parseAttributeValue: false, trimValues: false, processEntities: true };
+  const options = { ignoreAttributes: false, attributeNamePrefix: '@_', parseTagValue: false, parseAttributeValue: false, trimValues: true, processEntities: true };
   const ordered = new XMLParser({ ...options, preserveOrder: true }).parse(text) as Record<string, unknown>[];
-  const roots = ordered.filter((node) => Object.keys(node).some((key) => !key.startsWith('?') && !key.startsWith('#')));
+  const roots = ordered.filter((node) => Object.keys(node).some((key) => key !== ':@' && !key.startsWith('?') && !key.startsWith('#')));
   if (roots.length !== 1) throw new Error('Invalid XML: expected one root element');
   return new XMLParser(options).parse(text) as Record<string, unknown>;
 }

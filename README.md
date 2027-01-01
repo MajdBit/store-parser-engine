@@ -13,7 +13,15 @@ npm test
 npm run test:coverage
 ```
 
-The project uses Node's built-in test runner and coverage report. Tests use sample data in `src/data` and temporary files. `sample.csv`, `sample.json` and `sample.xml` are examples created for this project. They are not the assignment's store files. When the original ZIP is available, extract it into `src/data` and add tests for its actual structure.
+The project uses Node's built-in test runner and coverage report. Tests use sample data, temporary files and all three original assignment datasets in `src/data`. The assignment datasets are included unchanged, without the ZIP's macOS metadata.
+
+| File | Orders |
+| --- | ---: |
+| `cake orders.csv` | 263 |
+| `book orders.json` | 350 |
+| `toy orders.xml` | 250 |
+
+Integration tests verify every order's fields, ID, record count, total quantity and total order value.
 
 ## Usage
 
@@ -32,8 +40,8 @@ The equivalent functions `parseCsv`, `parseJson` and `parseXml` accept text dire
 
 - CSV uses the first row as column names and returns an array of objects. Every field stays a string, including numbers and empty fields. Blank column names, duplicate column names and rows with the wrong number of fields cause errors. Header-only files return an empty array.
 - JSON returns any valid JSON value, including arrays, objects, strings, numbers, booleans and `null`. Its TypeScript return type is `unknown`, so application code should validate its expected structure before using it.
-- XML keeps element and attribute values as strings. Attributes have an `@_` prefix, repeated siblings become arrays and text alongside attributes uses `#text`. The root element remains in the result. XML declarations may appear under `?xml`. DTDs are rejected. The object format does not preserve the ordering of mixed text and child elements, so it is intended for structured store data rather than documents where that ordering matters.
-- The parsers check syntax and CSV row structure. They do not enforce store-specific required fields because no schema was provided. Add schema validation when the real data format is known.
+- XML keeps element and attribute values as strings, trimming surrounding whitespace and ignoring indentation. Attributes have an `@_` prefix, repeated siblings become arrays and text alongside attributes uses `#text`. The root element remains in the result. XML declarations may appear under `?xml`. DTDs are rejected. The object format does not preserve the ordering of mixed text and child elements, so it is intended for structured store data rather than documents where that ordering matters.
+- The parsers check syntax and CSV row structure. Integration tests check required fields for the supplied store datasets. The generic parsing functions do not enforce store-specific schemas.
 
 ## Suggested pull request description
 
